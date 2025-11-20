@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>冬至祝福（墨默专属）</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Microsoft YaHei', sans-serif;
+    }
+
+    body {
+      background: #fff5f8;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .entry-page {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ffedf5 0%, #ffe6f2 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      cursor: pointer;
+      transition: opacity 0.8s ease-out;
+    }
+
+    .entry-text {
+      font-size: 28px;
+      color: #d63384;
+      text-align: center;
+      line-height: 1.8;
+      padding: 0 20px;
+      font-weight: 500;
+    }
+
+    .entry-emoji {
+      font-size: 40px;
+      margin-bottom: 30px;
+    }
+
+    .entry-tip {
+      margin-top: 20px;
+      color: #e85d8e;
+      font-size: 16px;
+    }
+
+    .text-box {
+      position: absolute;
+      padding: 4px 12px;
+      border-radius: 10px;
+      color: white;
+      font-weight: 600;
+      font-size: 20px;
+      cursor: default;
+      box-shadow: 0 2px 8px rgba(220, 80, 150, 0.2);
+      transition: all 4s ease-out;
+      opacity: 0;
+      z-index: 1;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .text-box.active {
+      opacity: 1;
+    }
+
+    .text-box.fade-out {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 2s ease, transform 2s ease;
+    }
+
+    .blessing-page {
+      display: none;
+    }
+
+    .momo {
+      color: #d63384;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="entry-page" id="entryPage">
+    <div class="entry-emoji">🌸 冬至安康 🌸</div>
+    <div class="entry-text">
+      请收下冬至祝福<br>
+      事事顺利 · 开开心心
+      <div class="momo">墨默</div>
+
+    </div>
+    <div class="entry-tip">点击页面开启祝福 💖</div>
+  </div>
+
+  <div class="blessing-page" id="blessingPage">
+    <script>
+      const baseTexts = [
+        "冬至安康，墨默", "暖食暖身，墨默", "岁岁无忧，墨默", "冬来安暖，墨默", "寒去春来，墨默", "平安喜乐，墨默", "万事顺意，墨默", "冬至吉祥，墨默",
+        "事事顺利，墨默", "开开心心，墨默", "好运常在，墨默", "福气满满，墨默", "暖冬安康，墨默", "日子滚烫，墨默", "人间烟火，墨默", "三餐四季，墨默",
+        "冬至快乐，墨默", "平安顺遂，墨默", "喜乐常伴，墨默", "健康无忧，墨默", "前程似锦，墨默", "心想事成，墨默", "阖家幸福，墨默", "温暖常伴，墨默",
+        "冬日渐暖，墨默", "好运连连，墨默", "万事胜意，墨默", "笑口常开，墨默", "顺顺利利，墨默", "福寿安康，墨默", "如意吉祥，墨默", "岁岁平安，墨默"
+      ];
+      const emojis = ["🌸", "💖", "💓", "💘", "💝", "💗", "💕", "🌹", "💌", "✨"];
+
+      function getRandomText() {
+        const text = baseTexts[Math.floor(Math.random() * baseTexts.length)];
+        return Math.random() > 0.6 ? `${text}${emojis[Math.floor(Math.random() * emojis.length)]}` : text;
+      }
+
+      function getBrightPinkColor() {
+        const hue = Math.random() > 0.5 ?
+          300 + Math.floor(Math.random() * 60) :
+          Math.floor(Math.random() * 30);
+        const saturation = 70 + Math.floor(Math.random() * 20);
+        const lightness = 55 + Math.floor(Math.random() * 15);
+        return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+      }
+
+      const container = document.getElementById('blessingPage');
+      const centerX = window.innerWidth / 2 - 60;
+      const centerY = window.innerHeight / 2 - 18;
+      const batchSize = 3;
+      const generateInterval = 300;
+      const moveDuration = 4000;
+      const stayDuration = 2000;
+      const fadeDuration = 2000;
+
+      function createSingleBox() {
+        const box = document.createElement('div');
+        box.className = 'text-box';
+        box.textContent = getRandomText();
+        box.style.backgroundColor = getBrightPinkColor();
+        box.style.zIndex = Math.floor(Math.random() * 100);
+
+        const posType = Math.floor(Math.random() * 4);
+        switch (posType) {
+          case 0:
+            box.style.left = `${Math.random() * window.innerWidth}px`;
+            box.style.top = `${-60 - Math.random() * 100}px`;
+            break;
+          case 1:
+            box.style.left = `${Math.random() * window.innerWidth}px`;
+            box.style.top = `${window.innerHeight + 60 + Math.random() * 100}px`;
+            break;
+          case 2:
+            box.style.left = `${-60 - Math.random() * 100}px`;
+            box.style.top = `${Math.random() * window.innerHeight}px`;
+            break;
+          case 3:
+            box.style.left = `${window.innerWidth + 60 + Math.random() * 100}px`;
+            box.style.top = `${centerY + Math.random() * 30 - 15}px`;
+            break;
+        }
+
+        container.appendChild(box);
+
+        setTimeout(() => {
+          box.classList.add('active');
+          box.style.left = `${centerX + Math.random() * 40 - 20}px`;
+          box.style.top = `${centerY + Math.random() * 30 - 15}px`;
+        }, 10);
+
+        setTimeout(() => {
+          box.classList.add('fade-out');
+          setTimeout(() => box.remove(), fadeDuration);
+        }, moveDuration + stayDuration);
+      }
+
+      function generateBoxBatch() {
+        for (let i = 0; i < batchSize; i++) {
+          setTimeout(createSingleBox, i * 10);
+        }
+      }
+
+      function startBlessingAnimation() {
+        setInterval(generateBoxBatch, generateInterval);
+        generateBoxBatch();
+      }
+    </script>
+  </div>
+
+  <script>
+    const entryPage = document.getElementById('entryPage');
+    const blessingPage = document.getElementById('blessingPage');
+
+    entryPage.addEventListener('click', () => {
+      entryPage.style.opacity = 0;
+      setTimeout(() => {
+        entryPage.style.display = 'none';
+        blessingPage.style.display = 'flex';
+        startBlessingAnimation();
+      }, 800);
+    });
+  </script>
+</body>
+
+</html>

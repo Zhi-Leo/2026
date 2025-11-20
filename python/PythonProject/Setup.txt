@@ -1,0 +1,10 @@
+# 核心SDL2库
+-IG:\Program Files\Python313\SDL2\SDL2-2.30.0\include -LG:\Program Files\Python313\SDL2\SDL2-2.30.0\lib\x64 -lSDL2 -lSDL2main
+# SDL2_image
+-IG:\Program Files\Python313\SDL2\SDL2_image-2.8.2\include -LG:\Program Files\Python313\SDL2\SDL2_image-2.8.2\lib\x64 -lSDL2_image
+# SDL2_mixer
+-IG:\Program Files\Python313\SDL2\SDL2_mixer-2.8.0\include -LG:\Program Files\Python313\SDL2\SDL2_mixer-2.8.0\lib\x64 -lSDL2_mixer
+# SDL2_ttf（需先下载并解压后添加，否则编译会失败）
+-IG:\Program Files\Python313\SDL2\SDL2_ttf-2.10.2\include -LG:\Program Files\Python313\SDL2\SDL2_ttf-2.10.2\lib\x64 -lSDL2_ttf
+# SDL2_gfx
+-IG:\Program Files\Python313\SDL2\SDL2_gfx-1.0.1\include -LG:\Program Files\Python313\SDL2\SDL2_gfx-1.0.1\lib\x64 -lSDL2_gfx

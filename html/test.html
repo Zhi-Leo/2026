@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>视频结尾爱心效果</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #000;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 字母背景矩阵 */
+    .matrix {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      opacity: 0.2;
+      z-index: 1;
+    }
+
+    .matrix-char {
+      position: absolute;
+      color: #ff69b4;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh);
+      }
+    }
+
+    /* 爱心容器 */
+    .heart-container {
+      position: relative;
+      width: 90vmin;
+      height: 90vmin;
+      max-width: 600px;
+      max-height: 600px;
+      z-index: 2;
+    }
+
+    /* 小爱心元素 */
+    .heart-particle {
+      position: absolute;
+      color: #ff69b4;
+      text-shadow: 0 0 8px rgba(255, 105, 180, 0.8);
+      opacity: 0;
+      animation: pulse 2s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from {
+        transform: scale(0.8);
+        opacity: 0.7;
+      }
+
+      to {
+        transform: scale(1.2);
+        opacity: 1;
+      }
+    }
+
+    /* 中心文字 */
+    .final-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      color: #ff69b4;
+      font-size: 6vmin;
+      font-weight: bold;
+      text-shadow: 0 0 20px rgba(255, 105, 180, 0.8);
+      z-index: 3;
+      opacity: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="matrix" id="matrix"></div>
+  <div class="heart-container" id="heartContainer"></div>
+  <div class="final-text" id="finalText">我爱你</div>
+
+  <script>
+    // 生成背景字母矩阵
+    function createMatrix() {
+      const matrix = document.getElementById('matrix');
+      const chars = 'LOVEUIOEVLOVEVEOULVOVELIOVE';
+      const count = 200;
+
+      for (let i = 0; i < count; i++) {
+        const char = document.createElement('div');
+        char.classList.add('matrix-char');
+        char.textContent = chars[Math.floor(Math.random() * chars.length)];
+        char.style.left = `${Math.random() * 100}%`;
+        char.style.top = `-${Math.random() * 100}px`;
+        char.style.animationDuration = `${8 + Math.random() * 12}s`;
+        char.style.animationDelay = `${Math.random() * 6}s`;
+        matrix.appendChild(char);
+      }
+    }
+
+    // 生成爱心粒子并执行汇聚动画
+    function createHeartAnimation() {
+      const container = document.getElementById('heartContainer');
+      const containerRect = container.getBoundingClientRect();
+      const centerX = containerRect.width / 2;
+      const centerY = containerRect.height / 2;
+      const particleCount = 250; // 爱心粒子数量
+      const particles = [];
+
+      // 爱心符号集合
+      const heartSymbols = ['♡', '💖', '💕', '💘', '❤️'];
+
+      // 创建所有粒子
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('heart-particle');
+        particle.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+
+        // 随机初始位置（容器外）
+        const startRadius = containerRect.width * 0.8;
+        const startAngle = Math.random() * Math.PI * 2;
+        const startX = centerX + Math.cos(startAngle) * startRadius;
+        const startY = centerY + Math.sin(startAngle) * startRadius;
+
+        // 随机大小
+        const size = 8 + Math.random() * 14;
+        particle.style.fontSize = `${size}px`;
+        particle.style.left = `${startX}px`;
+        particle.style.top = `${startY}px`;
+        particle.style.opacity = 0;
+
+        container.appendChild(particle);
+        particles.push(particle);
+      }
+
+      // 执行汇聚动画
+      setTimeout(() => {
+        particles.forEach((particle, index) => {
+          // 计算目标位置（心形曲线上的点）
+          const t = (index / particles.length) * Math.PI * 2;
+
+          // 心形曲线参数方程
+          let x, y;
+          x = 16 * Math.pow(Math.sin(t), 3);
+          y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+
+          // 缩放比例
+          const scale = (containerRect.width / 2) * 0.8 / 16;
+          const targetX = centerX + x * scale;
+          const targetY = centerY - y * scale; // 翻转Y轴使心形正确显示
+
+          // 设置动画
+          particle.style.transition = `all 2.5s cubic-bezier(0.34, 1.56, 0.64, 1) ${index * 0.02}s`;
+          particle.style.transform = `translate(${targetX - parseFloat(particle.style.left)}px, ${targetY - parseFloat(particle.style.top)}px)`;
+          particle.style.opacity = 1;
+        });
+
+        // 爱心形成后显示文字
+        setTimeout(() => {
+          const text = document.getElementById('finalText');
+          text.style.transition = 'all 1.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+          text.style.transform = 'translate(-50%, -50%) scale(1)';
+          text.style.opacity = 1;
+
+          // 文字出现后整体闪烁效果
+          setTimeout(() => {
+            particles.forEach((particle, i) => {
+              particle.style.animationDelay = `${i * 0.03}s`;
+            });
+          }, 500);
+        }, 2800);
+      }, 500);
+    }
+
+    // 页面加载后启动动画
+    window.addEventListener('load', () => {
+      createMatrix();
+      createHeartAnimation();
+    });
+  </script>
+</body>
+
+</html>
