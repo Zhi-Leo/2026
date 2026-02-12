@@ -1,0 +1,23 @@
+
+
+
+.entry-emoji {
+    font-size: 40px;
+    margin-bottom: 30px;
+}
+
+.entry-text {
+    font-size: 28px;
+    color: #d63384;
+    text-align: center;
+    line-height: 1.8;
+    padding: 0 20px;
+    font-weight: 500;
+}
+
+.entry-tip {
+    text-align: center;
+    margin-top: 20px;
+    color: #e85d8e;
+    font-size: 16px;
+}

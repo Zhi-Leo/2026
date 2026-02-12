@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>可爱祝福</title>
+    <style>
+        /* 引入可爱字体 */
+        @font-face {
+            font-family: 'CuteFont';
+            src: url('https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap');
+            font-display: swap;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffe6f2 0%, #ffccf2 100%);
+            min-height: 100vh;
+            font-family: 'Mali', 'Microsoft YaHei', cursive;
+            overflow: auto;
+        }
+        
+        /* 可爱祝福泡泡样式 */
+        .blessing-bubble {
+            position: absolute;
+            background: linear-gradient(135deg, #ff66cc, #ff99dd);
+            padding: 12px 18px;
+            border-radius: 20px;
+            box-shadow: 
+                0 8px 25px rgba(255, 102, 204, 0.4),
+                0 0 0 3px rgba(255, 255, 255, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            color: white;
+            font-size: 1.4rem;
+            text-align: center;
+            line-height: 1.4;
+            max-width: 260px;
+            min-width: 160px;
+            word-wrap: break-word;
+            opacity: 0;
+            transform: scale(0.7);
+            animation: 
+                bubblePop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+            cursor: default;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        /* 泡泡弹入动画 */
+        @keyframes bubblePop {
+            0% {
+                opacity: 0;
+                transform: scale(0.7) translateY(20px);
+            }
+            70% {
+                opacity: 1;
+                transform: scale(1.05) translateY(-5px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        /* 气泡装饰 */
+        .tiny-bubble {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 2;
+            animation: bubbleFloat 1.5s ease-out forwards;
+        }
+        
+        @keyframes bubbleFloat {
+            0% {
+                opacity: 0.8;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx, 0), var(--ty, -60px)) scale(0.5);
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 祝福泡泡容器 -->
+    <div id="blessings-container"></div>
+
+    <script>
+        // 祝福语数据
+        const blessings = [
+            "愿你走完山水万城，仍与理想重逢",
+            "希望你继续兴致盎然地与世界交手",
+            "一直走在开满鲜花的道路",
+            "我会在每个有意义的时刻远隔山海与你共存",
+            "愿与你一同行至天光",
+            "万事顺遂毫无蹉跎",
+            "来日经年心中常乐",
+            "历遍山河人间值得",
+            "懂你的奇奇怪怪",
+            "也陪你可可爱爱",
+            "一切尽意，百事从欢",
+            "站在自己热爱的世界里闪闪发光",
+            "像向日葵永远追寻阳光",
+            "少年不负青云志",
+            "意气风发似骄阳",
+            "心有长城，能抵万丈波澜",
+            "若你决定灿烂，山无遮，海无拦",
+            "未来的样子藏在努力里",
+            "所求皆如愿所行化坦途",
+            "多喜乐，长安宁",
+            "去更远的地方，见更亮的光",
+            "祝眉目舒展，顺问冬安",
+            "愿你成长，落落大方",
+            "枯木逢春，不负众望",
+            "未曾谋面的也终将会相遇",
+            "希君生羽翼，一化北溟鱼",
+            "我将玫瑰藏于身后",
+            "时刻期盼与你赴约",
+            "少年自来玫瑰与星光",
+            "也有海洋和远方",
+            "愿你此去星辰大海",
+            "前程锦绣如画",
+            "岁岁常欢愉，万事皆胜意",
+            "祝我们有数不尽的笑意和浪漫",
+            "有着生生不息的热爱",
+            "如星璀璨，如风自由",
+            "愿有人懂你的言外之意",
+            "愿岁月欢喜，平安嘉乐",
+            "祝岁月长安，百事从欢",
+            "风生水起，万事从愿",
+            "祝你发财，祝你被爱",
+            "祝你好运常在",
+            "愿你眼里有光，心里有海",
+            "目之所及皆是星辰大海",
+            "愿所有美好都恰逢其时",
+            "愿你一生被爱，一生可爱",
+            "愿时光能缓，故人不散",
+            "愿你遍历山河，觉得人间值得",
+            "愿你成为自己的太阳",
+            "愿你的生活常温暖",
+            "日子总是温柔又闪光",
+            "愿你一生努力，一生被爱",
+            "愿你所有的日子都比不上明天的光辉",
+            "愿你一生清澈明朗",
+            "做你愿做的事，爱你愿爱的人",
+            "愿你有树可倚有酒可醉",
+            "醒来有人陪",
+            "愿你往后路途深情不再枉付",
+            "愿你三冬暖，愿你春不寒",
+            "愿你天黑有灯，下雨有伞",
+            "愿你路上有良人相伴",
+            "愿你所有快乐无需假装",
+            "愿你此生尽兴，赤诚善良",
+            "愿时光能缓，愿故人不散",
+            "愿你笑的坦荡，眼里都是太阳",
+            "愿你有梦为马，随处可栖",
+            "愿你以梦为马，不负韶华",
+            "愿岁月温柔待你，美好如期而至"
+        ];
+
+        // 已使用的祝福语索引
+        let usedBlessings = new Set();
+        // 已创建的元素
+        const blessingElements = [];
+        // 网格位置管理
+        const gridPositions = [];
+        const gridSize = 200; // 每个格子的间距
+
+        // 五彩颜色集合
+        const bubbleColors = [
+            '#FF6B9D', '#FF8E53', '#FFD166', '#06D6A0', '#118AB2', 
+            '#EF476F', '#FFD166', '#06D6A0', '#118AB2', '#7209B7',
+            '#F15BB5', '#9B5DE5', '#00BBF9', '#00F5D4', '#FB5607'
+        ];
+
+        // 初始化网格位置
+        function initGridPositions() {
+            const columns = Math.floor(window.innerWidth / gridSize);
+            const rows = Math.floor(window.innerHeight / gridSize);
+            
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < columns; col++) {
+                    gridPositions.push({
+                        x: col * gridSize + gridSize/2,
+                        y: row * gridSize + gridSize/2,
+                        used: false
+                    });
+                }
+            }
+            
+            // 打乱位置数组
+            shuffleArray(gridPositions);
+        }
+
+        // 获取随机可用位置
+        function getRandomPosition() {
+            // 首先尝试网格位置
+            for (let pos of gridPositions) {
+                if (!pos.used) {
+                    pos.used = true;
+                    return {
+                        x: pos.x + (Math.random() * 40 - 20),
+                        y: pos.y + (Math.random() * 40 - 20)
+                    };
+                }
+            }
+            
+            // 如果网格位置用完，随机位置
+            return {
+                x: Math.random() * (window.innerWidth - 200) + 100,
+                y: Math.random() * (window.innerHeight - 100) + 50
+            };
+        }
+
+        // 数组洗牌
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 创建漂浮小气泡
+        function createTinyBubbles(x, y, color) {
+            // 创建多个小气泡
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.className = 'tiny-bubble';
+                    
+                    // 随机位置和大小
+                    const size = Math.random() * 6 + 4;
+                    bubble.style.width = `${size}px`;
+                    bubble.style.height = `${size}px`;
+                    bubble.style.left = `${x}px`;
+                    bubble.style.top = `${y}px`;
+                    bubble.style.background = color || bubbleColors[Math.floor(Math.random() * bubbleColors.length)];
+                    bubble.style.opacity = '0.8';
+                    
+                    // 随机漂浮方向
+                    const tx = (Math.random() - 0.5) * 80;
+                    const ty = -(Math.random() * 60 + 30);
+                    bubble.style.setProperty('--tx', `${tx}px`);
+                    bubble.style.setProperty('--ty', `${ty}px`);
+                    
+                    document.body.appendChild(bubble);
+                    
+                    // 动画结束后移除
+                    setTimeout(() => {
+                        if (bubble.parentNode) {
+                            bubble.parentNode.removeChild(bubble);
+                        }
+                    }, 1500);
+                }, i * 50); // 错开时间
+            }
+        }
+
+        // 创建祝福泡泡元素
+        function createBlessingBubble(text) {
+            const container = document.getElementById('blessings-container');
+            const bubble = document.createElement('div');
+            bubble.className = 'blessing-bubble';
+            
+            // 获取位置
+            const position = getRandomPosition();
+            bubble.style.left = `${position.x}px`;
+            bubble.style.top = `${position.y}px`;
+            
+            // 随机选择五彩颜色
+            const colorIndex = Math.floor(Math.random() * bubbleColors.length);
+            const color1 = bubbleColors[colorIndex];
+            const color2 = bubbleColors[(colorIndex + 5) % bubbleColors.length];
+            
+            bubble.style.background = `linear-gradient(135deg, ${color1}, ${color2})`;
+            
+            // 随机大小
+            const scale = 0.8 + Math.random() * 0.3;
+            bubble.style.transform = `scale(${scale})`;
+            
+            bubble.textContent = text;
+            container.appendChild(bubble);
+            
+            // 创建小气泡效果
+            setTimeout(() => {
+                createTinyBubbles(position.x + 30, position.y + 15, color1);
+            }, 200);
+            
+            blessingElements.push(bubble);
+            return bubble;
+        }
+
+        // 显示下一个祝福语
+        function showNextBlessing() {
+            // 如果所有祝福语都已使用过，重新开始
+            if (usedBlessings.size >= blessings.length) {
+                usedBlessings.clear();
+            }
+            
+            // 随机选择一个未使用的祝福语
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * blessings.length);
+            } while (usedBlessings.has(randomIndex) && usedBlessings.size < blessings.length);
+            
+            usedBlessings.add(randomIndex);
+            const blessingText = blessings[randomIndex];
+            
+            // 创建祝福泡泡
+            createBlessingBubble(blessingText);
+        }
+
+        // 开始自动显示祝福语
+        function startAutoBlessings() {
+            // 每秒5个，间隔200毫秒
+            setInterval(() => {
+                showNextBlessing();
+            }, 200);
+        }
+
+        // 页面加载后立即开始
+        window.addEventListener('load', function() {
+            // 初始化网格位置
+            initGridPositions();
+            
+            // 延迟100ms后开始
+            setTimeout(() => {
+                // 立即显示前5个祝福语
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => showNextBlessing(), i * 100);
+                }
+                
+                // 开始自动显示
+                startAutoBlessings();
+            }, 100);
+        });
+
+        // 窗口大小改变时重新布局
+        window.addEventListener('resize', function() {
+            // 清空网格位置
+            gridPositions.length = 0;
+            initGridPositions();
+            
+            // 重新定位所有祝福泡泡
+            blessingElements.forEach((bubble, index) => {
+                const position = getRandomPosition();
+                bubble.style.left = `${position.x}px`;
+                bubble.style.top = `${position.y}px`;
+            });
+        });
+
+        // 防止右键菜单
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        // 双击添加特别祝福
+        document.addEventListener('dblclick', function(e) {
+            const customBlessings = [
+                "你真可爱！", "今天也要开心哦~", "闪闪发光的你", 
+                "万事胜意✨", "好运连连", "心想事成"
+            ];
+            const randomBlessing = customBlessings[Math.floor(Math.random() * customBlessings.length)];
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'blessing-bubble';
+            bubble.textContent = randomBlessing;
+            bubble.style.left = `${e.clientX}px`;
+            bubble.style.top = `${e.clientY}px`;
+            bubble.style.background = `linear-gradient(135deg, ${bubbleColors[Math.floor(Math.random() * bubbleColors.length)]}, ${bubbleColors[Math.floor(Math.random() * bubbleColors.length)]})`;
+            
+            document.getElementById('blessings-container').appendChild(bubble);
+            
+            // 添加气泡效果
+            setTimeout(() => {
+                createTinyBubbles(e.clientX, e.clientY);
+            }, 200);
+        });
+    </script>
+</body>
+</html>

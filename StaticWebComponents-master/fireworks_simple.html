@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>烟花动画</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+        }
+        
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        (function() {
+            'use strict';
+            
+            var canvas = document.getElementById('canvas');
+            var ctx = canvas.getContext('2d');
+            
+            // 设置画布大小
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                ctx.fillStyle = '#000003';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // 常量定义（基于原代码）
+            const GRAVITY = 0.9;
+            const PI_2 = Math.PI * 2;
+            const PI_HALF = Math.PI / 2;
+            
+            // 颜色定义（基于原代码）
+            const COLOR = {
+                Red: '#ff0043',
+                Green: '#14fc56',
+                Blue: '#1e7fff',
+                Purple: '#e60aff',
+                Gold: '#ffbf36',
+                White: '#ffffff'
+            };
+            
+            // 原代码的颜色代码数组
+            const COLOR_CODES = Object.values(COLOR);
+            
+            // 随机颜色生成（基于原代码）
+            function randomColor() {
+                const colors = Object.values(COLOR);
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+            
+            // 烟花粒子系统（基于原代码的Star类）
+            const Star = {
+                active: [],
+                airDrag: 0.98,
+                airDragHeavy: 0.992,
+                
+                add(x, y, color, angle, speed, life, speedOffX = 0, speedOffY = 0) {
+                    const instance = {
+                        x: x,
+                        y: y,
+                        prevX: x,
+                        prevY: y,
+                        color: color,
+                        speedX: Math.sin(angle) * speed + speedOffX,
+                        speedY: Math.cos(angle) * speed + speedOffY,
+                        life: life,
+                        fullLife: life,
+                        visible: true,
+                        heavy: false, // 用于彗星（烟花升起效果）
+                        sparkFreq: 0, // 火花频率
+                        sparkTimer: 0, // 火花计时器
+                        sparkColor: color, // 火花颜色
+                        sparkSpeed: 0.8, // 火花速度
+                        sparkLife: 750 // 火花寿命
+                    };
+                    this.active.push(instance);
+                    return instance;
+                }
+            };
+            
+            // 火花粒子系统（基于原代码的Spark类）
+            const Spark = {
+                active: [],
+                airDrag: 0.9,
+                
+                add(x, y, color, angle, speed, life) {
+                    const instance = {
+                        x: x,
+                        y: y,
+                        prevX: x,
+                        prevY: y,
+                        color: color,
+                        speedX: Math.sin(angle) * speed,
+                        speedY: Math.cos(angle) * speed,
+                        life: life,
+                        fullLife: life
+                    };
+                    this.active.push(instance);
+                    return instance;
+                }
+            };
+            
+            // 烟花壳类（基于原代码的Shell类）
+            class Shell {
+                constructor(options) {
+                    Object.assign(this, options);
+                    this.color = options.color || 'random'; // 设置为random实现五颜六色
+                    this.spreadSize = options.spreadSize || 200;
+                    this.starLife = options.starLife || 2000;
+                    
+                    // 基于大小计算星星数量（原代码逻辑）
+                    if (!this.starCount) {
+                        const density = options.starDensity || 1;
+                        const scaledSize = this.spreadSize / 54;
+                        this.starCount = Math.max(6, scaledSize * scaledSize * density);
+                    }
+                }
+                
+                launch(position, launchHeight) {
+                    const width = canvas.width;
+                    const height = canvas.height;
+                    
+                    // 计算发射位置（原代码逻辑）
+                    const hpad = 60;
+                    const vpad = 50;
+                    const minHeightPercent = 0.45;
+                    const minHeight = height - height * minHeightPercent;
+                    
+                    const launchX = position * (width - hpad * 2) + hpad;
+                    const launchY = height;
+                    const burstY = minHeight - (launchHeight * (minHeight - vpad));
+                    
+                    const launchDistance = launchY - burstY;
+                    // 使用原代码的发射速度计算公式
+                    const launchVelocity = Math.pow(launchDistance * 0.04, 0.64);
+                    
+                    // 创建彗星（烟花升起效果）
+                    const comet = Star.add(
+                        launchX,
+                        launchY,
+                        this.color,
+                        Math.PI, // 向上发射
+                        launchVelocity,
+                        launchVelocity * 400 // 原代码的寿命计算
+                    );
+                    
+                    // 设置彗星属性（原代码逻辑）
+                    comet.heavy = true; // 限制空气阻力
+                    comet.spinRadius = Math.random() * 0.53 + 0.32; // 旋转半径
+                    comet.sparkFreq = 32; // 火花频率
+                    comet.sparkSpeed = 0.8; // 火花速度
+                    comet.sparkLife = 320; // 火花寿命
+                    comet.sparkColor = this.color; // 火花颜色
+                    
+                    // 彗星死亡时爆炸
+                    comet.onDeath = () => this.burst(comet.x, comet.y);
+                }
+                
+                burst(x, y) {
+                    // 设置爆炸速度（原代码逻辑）
+                    const speed = this.spreadSize / 96;
+                    
+                    // 创建球形爆炸（基于原代码的createBurst函数）
+                    const count = this.starCount;
+                    
+                    for (let i = 0; i <= count; i++) {
+                        const ringAngle = i / count * PI_HALF;
+                        const ringSize = Math.cos(ringAngle);
+                        const partsPerFullRing = count * ringSize;
+                        
+                        for (let j = 0; j < partsPerFullRing; j++) {
+                            const angle = (j / partsPerFullRing) * PI_2 + Math.random() * 0.1;
+                            const speedMult = ringSize;
+                            
+                            // 每个粒子随机颜色，实现五颜六色效果
+                            const particleColor = this.color === 'random' ? randomColor() : this.color;
+                            
+                            Star.add(
+                                x,
+                                y,
+                                particleColor,
+                                angle,
+                                speedMult * speed,
+                                this.starLife + Math.random() * this.starLife * 0.125
+                            );
+                        }
+                    }
+                }
+            }
+            
+            // 动画更新（基于原代码的update函数）
+            function update(frameTime = 16) {
+                const timeStep = frameTime;
+                const speed = timeStep / 16.6667; // 基于帧时间的速度因子
+                const gAcc = timeStep / 1000 * GRAVITY;
+                
+                // 更新星星粒子
+                for (let i = Star.active.length - 1; i >= 0; i--) {
+                    const star = Star.active[i];
+                    
+                    star.life -= timeStep;
+                    if (star.life <= 0) {
+                        // 触发死亡事件
+                        if (star.onDeath) star.onDeath();
+                        Star.active.splice(i, 1);
+                    } else {
+                        // 更新位置
+                        star.prevX = star.x;
+                        star.prevY = star.y;
+                        star.x += star.speedX * speed;
+                        star.y += star.speedY * speed;
+                        
+                        // 应用空气阻力（原代码逻辑）
+                        if (!star.heavy) {
+                            star.speedX *= Star.airDrag;
+                            star.speedY *= Star.airDrag;
+                        } else {
+                            star.speedX *= Star.airDragHeavy;
+                            star.speedY *= Star.airDragHeavy;
+                        }
+                        
+                        // 应用重力
+                        star.speedY += gAcc;
+                        
+                        // 生成火花轨迹（彗星效果）
+                        if (star.sparkFreq > 0) {
+                            star.sparkTimer -= timeStep;
+                            while (star.sparkTimer < 0) {
+                                star.sparkTimer += star.sparkFreq;
+                                
+                                // 创建火花
+                                Spark.add(
+                                    star.x,
+                                    star.y,
+                                    star.sparkColor,
+                                    Math.random() * PI_2,
+                                    star.sparkSpeed * Math.random(),
+                                    star.sparkLife * (1 + Math.random() * 3)
+                                );
+                            }
+                        }
+                    }
+                }
+                
+                // 更新火花粒子
+                for (let i = Spark.active.length - 1; i >= 0; i--) {
+                    const spark = Spark.active[i];
+                    
+                    spark.life -= timeStep;
+                    if (spark.life <= 0) {
+                        Spark.active.splice(i, 1);
+                    } else {
+                        // 更新位置
+                        spark.prevX = spark.x;
+                        spark.prevY = spark.y;
+                        spark.x += spark.speedX * speed;
+                        spark.y += spark.speedY * speed;
+                        
+                        // 应用空气阻力
+                        spark.speedX *= Spark.airDrag;
+                        spark.speedY *= Spark.airDrag;
+                        
+                        // 应用重力
+                        spark.speedY += gAcc;
+                    }
+                }
+            }
+            
+            // 绘制函数（基于原代码的render函数）
+            function draw() {
+                // 清除画布（使用淡出效果）
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 0.15;
+                ctx.fillStyle = '#000003';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // 设置混合模式为lighten（原代码使用lighten）
+                ctx.globalCompositeOperation = 'lighten';
+                
+                // 绘制星星粒子轨迹
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                
+                for (const star of Star.active) {
+                    const alpha = star.life / star.fullLife;
+                    
+                    ctx.globalAlpha = alpha > 0.6 ? 1 : alpha;
+                    ctx.strokeStyle = star.color;
+                    ctx.beginPath();
+                    ctx.moveTo(star.x, star.y);
+                    ctx.lineTo(star.prevX, star.prevY);
+                    ctx.stroke();
+                }
+                
+                // 绘制火花粒子轨迹
+                ctx.lineWidth = 1;
+                ctx.lineCap = 'butt';
+                
+                for (const spark of Spark.active) {
+                    const alpha = spark.life / spark.fullLife;
+                    
+                    ctx.globalAlpha = alpha;
+                    ctx.strokeStyle = spark.color;
+                    ctx.beginPath();
+                    ctx.moveTo(spark.x, spark.y);
+                    ctx.lineTo(spark.prevX, spark.prevY);
+                    ctx.stroke();
+                }
+            }
+            
+            // 自动发射烟花
+            function autoLaunch() {
+                const shellType = {
+                    spreadSize: Math.random() * 100 + 180, // 半径180-280
+                    starDensity: 1,
+                    starLife: Math.random() * 1000 + 1500
+                };
+                
+                const shell = new Shell(shellType);
+                shell.launch(Math.random(), Math.random() * 0.3 + 0.3);
+                
+                // 随机间隔发射下一个烟花
+                setTimeout(autoLaunch, Math.random() * 1000 + 500);
+            }
+            
+            // 点击发射烟花
+            canvas.addEventListener('click', function(event) {
+                const rect = canvas.getBoundingClientRect();
+                const x = (event.clientX - rect.left) / canvas.width;
+                const y = (event.clientY - rect.top) / canvas.height;
+                
+                const shell = new Shell({
+                    spreadSize: Math.random() * 100 + 180, // 半径180-280
+                    starDensity: 1.2,
+                    starLife: Math.random() * 1000 + 2000
+                });
+                shell.launch(x, y);
+            });
+            
+            // 动画循环
+            let lastTime = 0;
+            function loop(timestamp) {
+                const deltaTime = timestamp - lastTime || 16;
+                lastTime = timestamp;
+                
+                update(deltaTime);
+                draw();
+                
+                requestAnimationFrame(loop);
+            }
+            
+            // 启动动画
+            requestAnimationFrame(loop);
+            autoLaunch();
+            
+        })();
+    </script>
+</body>
+</html>

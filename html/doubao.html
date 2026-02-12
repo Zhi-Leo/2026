@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026跨年倒计时</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: #050218; /* 深邃暗色调背景 */
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* 星空背景容器 */
+        .starry-sky {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1; /* 星空底层 */
+        }
+
+        /* 星星样式 */
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 2s infinite alternate;
+        }
+
+        /* 星星闪烁动画 */
+        @keyframes twinkle {
+            from { opacity: 0.3; }
+            to { opacity: 1; }
+        }
+
+        /* 2026年份容器 */
+        .year-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        /* 炫彩年份文字 */
+        .year-text {
+            font-size: 20rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ffff00, #ff00ff);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+            animation: gradientShift 3s ease infinite, scalePulse 2s infinite alternate;
+        }
+
+        /* 渐变色彩流动动画 */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 缩放脉冲动画 */
+        @keyframes scalePulse {
+            from { transform: scale(0.95); }
+            to { transform: scale(1.05); }
+        }
+
+        /* 倒计时数字容器 */
+        .countdown-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        /* 倒计时数字样式 */
+        .countdown-number {
+            font-size: 20rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #ffe066, #ff6b6b);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.9);
+            animation: gradientShift 2s ease infinite;
+        }
+
+        /* 祝福语容器 */
+        .wishes-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 3; /* 祝福语在星空之上，烟花之下 */
+            pointer-events: none; /* 不阻挡烟花画布交互 */
+        }
+
+        /* 祝福语样式 */
+        .wish-item {
+            position: absolute;
+            font-size: 12px;
+            font-weight: 600;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4, #fad0c4, #ff9a9e);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+            opacity: 0;
+            transition: all 0.5s ease;
+            transform-origin: center;
+        }
+
+        /* 烟花画布（最上层） */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 4; /* 烟花最上层 */
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="starry-sky"></div>
+    
+    <!-- 2026年份展示 -->
+    <div class="year-container">
+        <div class="year-text">2026</div>
+    </div>
+    
+    <!-- 倒计时数字 -->
+    <div class="countdown-container">
+        <div class="countdown-number" id="countdownNum">5</div>
+    </div>
+    
+    <!-- 祝福语容器 -->
+    <div class="wishes-container" id="wishesContainer"></div>
+    
+    <!-- 烟花画布 -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <script>
+        // 1. 生成星空背景
+        function createStarrySky() {
+            const sky = document.querySelector('.starry-sky');
+            const starCount = 500; // 500个星星
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                // 随机位置
+                star.style.left = `${Math.random() * 100}vw`;
+                star.style.top = `${Math.random() * 100}vh`;
+                
+                // 随机大小（1-3px）
+                const size = Math.random() * 2 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                // 随机闪烁延迟
+                star.style.animationDelay = `${Math.random() * 2}s`;
+                
+                sky.appendChild(star);
+            }
+        }
+
+        // 2. 新年祝福语列表（100条）
+        const wishesList = [
+            "新年快乐，万事如意！", "2026，心想事成！", "阖家欢乐，幸福安康！", "财源滚滚，富贵吉祥！",
+            "前程似锦，大展宏图！", "平安喜乐，岁岁无忧！", "龙马精神，事业腾飞！", "吉星高照，好运连连！",
+            "笑口常开，青春永驻！", "步步高升，一帆风顺！", "春风得意，意气风发！", "和气生财，阖家美满！",
+            "身体健康，福寿双全！", "学业有成，金榜题名！", "生意兴隆，客似云来！", "家庭和睦，幸福美满！",
+            "吉祥如意，富贵荣华！", "万事顺意，百无禁忌！", "心想事成，美梦成真！", "蒸蒸日上，日新月异！",
+            "鹏程万里，前途光明！", "幸福美满，甜甜蜜蜜！", "一帆风顺，二龙腾飞！", "三羊开泰，四季平安！",
+            "五福临门，六六大顺！", "七星高照，八方来财！", "九九同心，十全十美！", "百事可乐，千事吉祥！",
+            "万事如意，阖家欢乐！", "新年新气象，万事开门红！", "年年有今日，岁岁有今朝！", "迎新年，贺新春！",
+            "新年到，福气到，好运到！", "愿新年，胜旧年，常欢愉，皆胜意！", "新的一年，平安喜乐，得偿所愿！",
+            "2026，不负韶华，不负自己！", "新年伊始，喜乐安宁，万事顺意！", "所求皆如愿，所行皆坦途！",
+            "日子滚烫，我们来日方长！", "新岁启封，奔赴新程！", "岁岁常欢愉，年年皆胜意！", "新年安康，喜乐相伴！",
+            "愿你岁岁年年，万般皆甜！", "新年纳福，阖家欢乐！", "春风送暖，喜气洋洋！", "新年大吉，大利大富！",
+            "财运亨通，好运连连！", "事业顺利，生活美满！", "健康常伴，快乐无忧！", "笑口常开，好运自来！",
+            "新年新起点，梦想新征程！", "2026，一路生花，未来可期！", "平安顺遂，喜乐无忧！", "家庭幸福，事业有成！",
+            "福气满满，好运连连！", "新年添喜，万事顺心！", "如意吉祥，富贵安康！", "岁岁平安，年年有余！",
+            "大展鸿图，出入平安！", "心想事成，富贵吉祥！", "新年快乐，阖家幸福！", "喜气洋洋，万事亨通！",
+            "吉祥如意，幸福安康！", "财源广进，富贵吉祥！", "一帆风顺，万事如意！", "龙马精神，大吉大利！",
+            "前程似锦，幸福安康！", "新年好运，心想事成！", "平安喜乐，幸福美满！", "事业有成，步步高升！",
+            "笑口常开，好运连连！", "阖家欢乐，幸福年年！", "吉祥如意，万事顺心！", "新年发财，财源滚滚！",
+            "身体健康，万事如意！", "学业进步，前程似锦！", "生意兴隆，财源广进！", "家庭和睦，幸福长久！",
+            "好运连连，喜事不断！", "新年新气象，好运天天有！", "愿你2026，一路开挂！", "新的一年，光芒万丈！",
+            "所求皆如愿，所遇皆温柔！", "日子红红火火，生活甜甜蜜蜜！", "新年行大运，万事皆顺意！", "平安喜乐，一路繁花！",
+            "2026，奔赴美好，不负热爱！", "新年有新愿，旧愿皆已偿！", "岁岁常欢愉，年年皆胜意！", "福气满满，快乐多多！",
+            "新年到，好运到，开心没烦恼！", "愿你被温柔以待，平安喜乐！", "事业蒸蒸日上，生活幸福美满！", "财运滚滚来，幸福天天在！",
+            "健康常相伴，快乐永相随！", "新年新气象，万事好前程！", "2026，一切都会更好！", "新年纳千祥，阖家万事兴！",
+            "春风得意马蹄疾，一日看尽长安花！", "大鹏一日同风起，扶摇直上九万里！", "新年新机遇，发展无限好！", "家和万事兴，平安值千金！",
+            "新年添福气，好运挡不住！", "快乐常相伴，幸福永相随！", "吉祥如意到，幸福乐逍遥！", "新年发大财，富贵又吉祥！",
+            "平安健康，幸福快乐！", "万事如意，心想事成！", "2026，平安喜乐，万事顺意！", "新的一年，平安顺遂，喜乐无忧！",
+            "愿你新年，光芒万丈，熠熠生辉！", "新年新气象，努力有方向！", "福气满满迎新年，开开心心过大年！", "新年好运连连，喜事多多！",
+            "生活有滋有味，日子红红火火！", "事业一路长虹，生活幸福美满！", "2026，不负时光，不负努力！", "新年大吉大利，阖家幸福安康！"
+        ];
+
+        // 3. 倒计时逻辑
+        function startCountdown() {
+            const yearContainer = document.querySelector('.year-container');
+            const countdownContainer = document.querySelector('.countdown-container');
+            const countdownNum = document.getElementById('countdownNum');
+            
+            // 500ms后显示2026年份
+            setTimeout(() => {
+                yearContainer.style.opacity = 1;
+                
+                // 3秒后隐藏年份，显示倒计时
+                setTimeout(() => {
+                    yearContainer.style.opacity = 0;
+                    setTimeout(() => {
+                        countdownContainer.style.opacity = 1;
+                        
+                        // 倒计时从5到0
+                        let count = 5;
+                        const countdownInterval = setInterval(() => {
+                            count--;
+                            countdownNum.textContent = count;
+                            
+                            // 倒计时结束
+                            if (count < 0) {
+                                clearInterval(countdownInterval);
+                                // 1秒内隐藏倒计时数字
+                                countdownContainer.style.opacity = 0;
+                                
+                                // 启动祝福语和烟花效果
+                                setTimeout(() => {
+                                    startWishesAnimation();
+                                    startFireworks();
+                                }, 1000);
+                            }
+                        }, 1000);
+                    }, 500);
+                }, 3000);
+            }, 500);
+        }
+
+        // 4. 祝福语动画
+        function startWishesAnimation() {
+            const wishesContainer = document.getElementById('wishesContainer');
+            let wishIndex = 0;
+            
+            // 循环展示祝福语
+            const wishInterval = setInterval(() => {
+                if (wishIndex >= wishesList.length) {
+                    wishIndex = 0; // 循环使用
+                }
+                
+                const wishText = wishesList[wishIndex];
+                const wishItem = document.createElement('div');
+                wishItem.className = 'wish-item';
+                wishItem.textContent = wishText;
+                
+                // 随机位置（中间区域）
+                wishItem.style.left = `${30 + Math.random() * 40}vw`;
+                wishItem.style.top = `${30 + Math.random() * 40}vh`;
+                
+                // 随机轻微旋转（-10到10度）
+                const rotate = Math.random() * 20 - 10;
+                wishItem.style.transform = `rotate(${rotate}deg)`;
+                
+                // 淡入动画
+                setTimeout(() => {
+                    wishItem.style.opacity = 1;
+                    
+                    // 3秒后淡出
+                    setTimeout(() => {
+                        wishItem.style.opacity = 0;
+                        
+                        // 淡出后移除元素
+                        setTimeout(() => {
+                            wishItem.remove();
+                        }, 500);
+                    }, 3000);
+                }, 10);
+                
+                wishesContainer.appendChild(wishItem);
+                wishIndex++;
+            }, 300); // 0.3秒间隔
+        }
+
+        // 5. 烟花效果
+        function startFireworks() {
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 适配窗口大小
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // 粒子类
+            class Particle {
+                constructor(x, y, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.speed = Math.random() * 3 + 1;
+                    this.angle = Math.random() * Math.PI * 2;
+                    this.gravity = 0.05;
+                    this.vx = Math.cos(this.angle) * this.speed;
+                    this.vy = Math.sin(this.angle) * this.speed;
+                    this.alpha = 1;
+                    this.decay = Math.random() * 0.01 + 0.005;
+                    this.color = color;
+                }
+                
+                update() {
+                    // 模拟重力
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    // 粒子淡化
+                    this.alpha -= this.decay;
+                }
+                
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            
+            let particles = [];
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffffff'];
+            
+            // 创建烟花
+            function createFirework() {
+                // 随机位置（底部区域）
+                const x = Math.random() * canvas.width;
+                const y = canvas.height;
+                
+                // 随机颜色
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                // 上升动画
+                let fireworkY = y;
+                const riseSpeed = Math.random() * 5 + 5;
+                const targetY = Math.random() * canvas.height / 2;
+                
+                const riseInterval = setInterval(() => {
+                    fireworkY -= riseSpeed;
+                    
+                    // 到达顶点，爆炸生成粒子
+                    if (fireworkY <= targetY) {
+                        clearInterval(riseInterval);
+                        // 生成150个粒子
+                        for (let i = 0; i < 150; i++) {
+                            particles.push(new Particle(x, fireworkY, color));
+                        }
+                    }
+                }, 20);
+            }
+            
+            // 初始批量生成5个烟花
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    createFirework();
+                }, i * 100);
+            }
+            
+            // 每隔0.5秒生成一个烟花
+            setInterval(createFirework, 500);
+            
+            // 动画循环
+            function animateFireworks() {
+                // 半透明背景，实现拖影效果
+                ctx.fillStyle = 'rgba(5, 2, 24, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // 更新和绘制所有粒子
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.update();
+                    p.draw();
+                    
+                    // 移除透明度为0的粒子
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                    }
+                }
+                
+                requestAnimationFrame(animateFireworks);
+            }
+            
+            animateFireworks();
+        }
+
+        // 初始化
+        window.onload = function() {
+            createStarrySky();
+            startCountdown();
+        };
+    </script>
+</body>
+</html>

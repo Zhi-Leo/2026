@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026跨年祝福</title>
+    <style>
+        /* 页面基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            height: 100vh;
+            background-color: #000;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        /* 跨年主标题样式 */
+        .title {
+            color: #fff;
+            font-size: 5vw;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff0080, 0 0 20px #ff0080, 0 0 30px #ff0080;
+            margin-bottom: 20px;
+            animation: titleGlow 2s infinite alternate;
+        }
+        /* 祝福文案样式 */
+        .blessing {
+            color: #fefefe;
+            font-size: 2vw;
+            text-align: center;
+            line-height: 1.8;
+            text-shadow: 0 0 8px #00ffff;
+            margin-bottom: 40px;
+            padding: 0 20px;
+        }
+        /* 烟花容器（模拟烟花动画） */
+        #fireworks {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        /* 底部标签样式 */
+        .tags {
+            position: absolute;
+            bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 0 20px;
+        }
+        .tag {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        /* 标题发光动画 */
+        @keyframes titleGlow {
+            from {
+                text-shadow: 0 0 10px #ff0080, 0 0 20px #ff0080;
+            }
+            to {
+                text-shadow: 0 0 20px #ff0080, 0 0 40px #ff0080, 0 0 60px #ff0080;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 烟花动画容器 -->
+    <div id="fireworks"></div>
+    <!-- 主标题 -->
+    <h1 class="title">2026 跨年快乐</h1>
+    <!-- 祝福文案 -->
+    <div class="blessing">
+        愿新的一年，三餐四季，温柔有趣<br>
+        把美好和幸运都送给你想一起跨年的TA 💖
+    </div>
+    <!-- 话题标签 -->
+
+    <!-- 烟花动画逻辑（真实烟花效果：上升、爆炸、粒子扩散） -->
+    <script>
+        const fireworksContainer = document.getElementById('fireworks');
+        
+        function createFirework() {
+            // 随机水平位置
+            const x = Math.random() * 100;
+            // 爆炸高度：在52%到80%之间随机
+            const burstY = 52 + Math.random() * 28;
+            // 随机颜色
+            const colors = ['#ff0080', '#00ffff', '#ffff00', '#ff8800', '#9900ff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            // 创建烟花主体（上升阶段）
+            const firework = document.createElement('div');
+            firework.style.position = 'absolute';
+            firework.style.left = `${x}%`;
+            firework.style.bottom = '0%';
+            firework.style.width = '4px';
+            firework.style.height = '4px';
+            firework.style.borderRadius = '50%';
+            firework.style.backgroundColor = color;
+            firework.style.boxShadow = `0 0 8px ${color}`;
+            
+            // 上升动画
+            firework.style.animation = `fireworkRise ${Math.random() * 0.5 + 1.5}s ease-out forwards`;
+            fireworksContainer.appendChild(firework);
+            
+            // 上升动画样式
+            const riseStyle = document.createElement('style');
+            riseStyle.textContent = `
+                @keyframes fireworkRise {
+                    0% {
+                        transform: translateY(0);
+                        opacity: 1;
+                    }
+                    100% {
+                        transform: translateY(-${burstY}vh);
+                        opacity: 1;
+                    }
+                }
+            `;
+            document.head.appendChild(riseStyle);
+            
+            // 在上升结束后爆炸
+            setTimeout(() => {
+                // 移除上升的烟花
+                firework.remove();
+                riseStyle.remove();
+                
+                // 创建爆炸效果
+                createBurst(x, burstY, color);
+            }, 1500);
+        }
+        
+        function createBurst(x, y, color) {
+             // 第一阶段：药效引燃和壳体破裂（模拟高温高压气体产生）
+             const ignition = document.createElement('div');
+             ignition.style.position = 'absolute';
+             ignition.style.left = `${x}%`;
+             ignition.style.bottom = `${y}%`;
+             ignition.style.width = '4px';
+             ignition.style.height = '4px';
+             ignition.style.borderRadius = '50%';
+             ignition.style.backgroundColor = color;
+             ignition.style.boxShadow = `0 0 20px ${color}`;
+             ignition.style.transform = 'translate(-50%, 50%)';
+             
+             // 药效引燃动画
+             ignition.style.animation = 'ignitionBurst 0.2s ease-out forwards';
+             fireworksContainer.appendChild(ignition);
+             
+             // 引燃动画样式
+             const ignitionStyle = document.createElement('style');
+             ignitionStyle.textContent = `
+                 @keyframes ignitionBurst {
+                     0% {
+                         width: 4px;
+                         height: 4px;
+                         box-shadow: 0 0 20px ${color};
+                         opacity: 1;
+                     }
+                     50% {
+                         width: 30px;
+                         height: 30px;
+                         box-shadow: 0 0 40px ${color}, 0 0 80px ${color};
+                         opacity: 1;
+                     }
+                     100% {
+                         width: 50px;
+                         height: 50px;
+                         box-shadow: 0 0 60px ${color}, 0 0 120px ${color};
+                         opacity: 0;
+                     }
+                 }
+             `;
+             document.head.appendChild(ignitionStyle);
+             
+             // 第二阶段：效果部件围绕中心形成圆形图案扩散
+             setTimeout(() => {
+                 // 创建多个圆形图案层
+                 const circleLayers = 3; // 3层圆形图案
+                 const particlesPerLayer = 24; // 每层24个粒子
+                 
+                 for (let layer = 0; layer < circleLayers; layer++) {
+                     const layerRadius = 15 + layer * 20; // 每层半径递增
+                     const layerDelay = layer * 0.1; // 每层延迟启动
+                     
+                     for (let i = 0; i < particlesPerLayer; i++) {
+                         const particle = document.createElement('div');
+                         
+                         // 模拟不同大小的效果药粒
+                         const baseSize = Math.random() * 4 + 2;
+                         const finalSize = baseSize + Math.random() * 2;
+                         
+                         // 随机亮度（模拟燃烧强度）
+                         const brightness = Math.random() * 0.6 + 0.4;
+                         
+                         // 在圆形上均匀分布
+                         const angle = (i / particlesPerLayer) * Math.PI * 2;
+                         const xOffset = Math.cos(angle) * layerRadius;
+                         const yOffset = Math.sin(angle) * layerRadius;
+                         
+                         // 效果部件样式（燃烧的星体）
+                         particle.style.position = 'absolute';
+                         particle.style.left = `${x}%`;
+                         particle.style.bottom = `${y}%`;
+                         particle.style.width = `${baseSize}px`;
+                         particle.style.height = `${baseSize}px`;
+                         particle.style.borderRadius = '50%';
+                         particle.style.backgroundColor = color;
+                         particle.style.boxShadow = `0 0 ${baseSize * 4}px ${color}`;
+                         particle.style.opacity = brightness;
+                         
+                         // 飞散和燃烧动画（从中心向外扩散到圆形位置）
+                         const animationDuration = Math.random() * 0.5 + 0.8;
+                         const individualDelay = Math.random() * 0.1;
+                         particle.style.animation = `particleCircleSpread ${animationDuration}s ease-out ${layerDelay + individualDelay}s forwards`;
+                         fireworksContainer.appendChild(particle);
+                         
+                         // 圆形扩散动画样式
+                         const particleStyle = document.createElement('style');
+                         particleStyle.textContent = `
+                             @keyframes particleCircleSpread {
+                                 0% {
+                                     transform: translate(0, 0) scale(1);
+                                     width: ${baseSize}px;
+                                     height: ${baseSize}px;
+                                     box-shadow: 0 0 ${baseSize * 4}px ${color};
+                                     opacity: ${brightness};
+                                 }
+                                 40% {
+                                     transform: translate(${xOffset}px, ${-yOffset}px) scale(1.4);
+                                     width: ${finalSize}px;
+                                     height: ${finalSize}px;
+                                     box-shadow: 0 0 ${finalSize * 6}px ${color};
+                                     opacity: ${brightness * 1.3};
+                                 }
+                                 70% {
+                                     transform: translate(${xOffset}px, ${-yOffset}px) scale(1.1);
+                                     width: ${finalSize * 0.9}px;
+                                     height: ${finalSize * 0.9}px;
+                                     box-shadow: 0 0 ${finalSize * 4}px ${color};
+                                     opacity: ${brightness * 0.8};
+                                 }
+                                 100% {
+                                     transform: translate(${xOffset}px, ${-yOffset}px) scale(0.3);
+                                     width: ${finalSize * 0.3}px;
+                                     height: ${finalSize * 0.3}px;
+                                     box-shadow: 0 0 ${finalSize * 2}px ${color};
+                                     opacity: 0;
+                                 }
+                             }
+                         `;
+                         document.head.appendChild(particleStyle);
+                         
+                         // 移除效果部件
+                         setTimeout(() => {
+                             particle.remove();
+                             particleStyle.remove();
+                         }, 2000);
+                     }
+                 }
+                 
+                 // 移除引燃效果
+                 ignition.remove();
+                 ignitionStyle.remove();
+             }, 100); // 引燃后100ms开始效果部件飞散
+         }
+        
+        // 每隔一段时间生成烟花
+        setInterval(createFirework, 1200);
+    </script>
+</body>
+</html>
